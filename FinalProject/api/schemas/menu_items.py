@@ -3,9 +3,10 @@ from typing import Optional
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import DECIMAL, Float
 
+from ..models.orders import Order
+
 
 class MenuItemsBase(BaseModel):
-    id: int
     dishes: str
     ingredients: str
     price: float

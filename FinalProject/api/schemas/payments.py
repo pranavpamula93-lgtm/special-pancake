@@ -2,12 +2,11 @@ from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel, ConfigDict
 
-from schemas.orders import Order
-from schemas.promotions import Promotions
+from .orders import Order
+from .promotions import Promotions
 
 
 class PaymentsBase(BaseModel):
-    id: int
     card_information: str
     transaction_status: str
     payment_type: str

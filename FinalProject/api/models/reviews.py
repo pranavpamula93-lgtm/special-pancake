@@ -8,5 +8,6 @@ class Reviews(Base):
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     rating = Column(Float)
     review = Column(String(300))
+    customer_id = Column(Integer, ForeignKey("customers.id"))
 
     customers = relationship("Customers", back_populates="reviews")
