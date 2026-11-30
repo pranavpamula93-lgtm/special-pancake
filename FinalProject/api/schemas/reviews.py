@@ -4,15 +4,14 @@ from pydantic import BaseModel
 
 
 class ReviewsBase(BaseModel):
-    id: int
     rating: float
     review: str
+    customer_id: int
 
 class ReviewsCreate(ReviewsBase):
     pass
 
 class ReviewsUpdate(BaseModel):
-    id: Optional[int] = None
     resource_amount: Optional[int] = None
 
 class Reviews(ReviewsBase):

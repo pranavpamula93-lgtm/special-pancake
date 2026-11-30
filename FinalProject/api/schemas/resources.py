@@ -4,14 +4,13 @@ from pydantic import BaseModel
 
 
 class ResourcesBase(BaseModel):
-    id: int
     resource_amount: int
+    resource_name: str
 
 class ResourcesCreate(ResourcesBase):
     pass
 
 class ResourcesUpdate(BaseModel):
-    id: Optional[int] = None
     resource_amount: Optional[int] = None
 
 class Resources(ResourcesBase):
