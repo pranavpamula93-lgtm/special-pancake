@@ -20,8 +20,8 @@ def create(request: schema.OrderCreate, db: Session = Depends(get_db)):
 def read_all(db: Session = Depends(get_db)):
     return orders.read_all(db)
 
-@router.get("/tracking_number/{tracking_number}", response_model=list[schema.MenuItems])
-def read_all(tracking_number: str, db: Session = Depends(get_db)):
+@router.get("/tracking_number/{tracking_number}", response_model=list[schema.Order])
+def read_all(tracking_number: int, db: Session = Depends(get_db)):
     matching_number = []
     for item in orders.read_all(db=db):
         if item.tracking_number == tracking_number:
