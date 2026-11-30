@@ -34,3 +34,7 @@ def update_customer(customer_id: int, request: schemas.CustomerUpdate, db: Sessi
         request=request,
         customer_id=customer_id
     )
+
+@router.post("/", response_model= schemas.Customer, tags=["Customers"])
+def create_guest(guest: schemas.Customer, db: Session = Depends(get_db)):
+    return customers.create(db=db, request=guest)

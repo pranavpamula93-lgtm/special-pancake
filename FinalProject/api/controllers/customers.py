@@ -52,3 +52,11 @@ def read_all(db: Session):
 # Read one function
 def read_one(db: Session, id: int):
     return db.query(models.Customers).filter(models.Customers.id == id).first()
+
+# Create guest account
+def create_guest(db: Session, request):
+    db_customer = models.Customers(
+        customer_name=request.customer_name,
+        phone_number = request.phone_number,
+        address = request.address
+    )
