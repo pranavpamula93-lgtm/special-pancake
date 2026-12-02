@@ -12,6 +12,7 @@ router = APIRouter(
 
 @router.post("/", response_model=schema.MenuItems)
 def create(menu_item: schema.MenuItemsCreate, db: Session = Depends(get_db)):
+
     return controller.create(db=db, menu_item=menu_item)
 
 

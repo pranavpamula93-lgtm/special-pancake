@@ -1,62 +1,70 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status, Response, Depends
-from ..models import customers as models
+from ..models import customers as model
 from sqlalchemy.exc import SQLAlchemyError
 
-# Create a new instance of the customers model with the given data
+
 def create(db: Session, request):
-    db_customer = models.Customers(
+    new_item = model.Customers(
         customer_name=request.customer_name,
-        email = request.email,
-        phone_number = request.phone_number,
-        address = request.address
+        email=request.email,
+        phone_number=request.phone_number,
+        address=request.address
     )
 
-    # Add the newly created resource object to the database session
-    db.add(db_customer)
-    # Commit the changes to the database
-    db.commit()
-    # Refresh the resource object to ensure it reflects the current state in the database
-    db.refresh(db_customer)
-    # Return the newly created resource object
-    return db_customer
+    try:
+        db.add(new_item)
+        db.commit()
+        db.refresh(new_item)
+    except SQLAlchemyError as e:
+        error = str(e.__dict__['orig'])
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
 
-# Update function
-def update(db: Session, db_customer: models.Customers, request, customer_id):
-    # Query the database for the specific resource to update
-    db_customer = db.query(models.Customers).filter(models.Customers.id == customer_id)
+    return new_item
 
-    # Extract the update data from the provided 'resource' object
-    update_data = request.model_dump(exclude_unset=True)
 
-    # Update the database record with the new data, without synchronizing the session
-    db_customer.update(update_data, synchronize_session=False)
-
-    # Commit the changes to the database
-    db.commit()
-
-    # Return the updated resource record
-    return db_customer.first()
-
-# Delete function
-def delete(db: Session, id: int):
-    db_customer = db.query(models.Customers).filter(models.Customers.id == id)
-    db_customer.delete(synchronize_session=False)
-    db.commit()
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-# Read all function
 def read_all(db: Session):
-    return db.query(models.Customers).all()
+    try:
+        result = db.query(model.Customers).all()
+    except SQLAlchemyError as e:
+        error = str(e.__dict__['orig'])
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
+    return result
 
-# Read one function
-def read_one(db: Session, id: int):
-    return db.query(models.Customers).filter(models.Customers.id == id).first()
 
-# Create guest account
-def create_guest(db: Session, request):
-    db_customer = models.Customers(
-        customer_name=request.customer_name,
-        phone_number = request.phone_number,
-        address = request.address
-    )
+def read_one(db: Session, item_id):
+    try:
+        item = db.query(model.Customers).filter(model.Customers.id == item_id).first()
+        if not item:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Id not found!")
+    except SQLAlchemyError as e:
+        error = str(e.__dict__['orig'])
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
+    return item
+
+
+def update(db: Session, item_id, request):
+    try:
+        item = db.query(model.Customers).filter(model.Customers.id == item_id)
+        if not item.first():
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Id not found!")
+        update_data = request.dict(exclude_unset=True)
+        item.update(update_data, synchronize_session=False)
+        db.commit()
+    except SQLAlchemyError as e:
+        error = str(e.__dict__['orig'])
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
+    return item.first()
+
+
+def delete(db: Session, item_id):
+    try:
+        item = db.query(model.Customers).filter(model.Customers.id == item_id)
+        if not item.first():
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Id not found!")
+        item.delete(synchronize_session=False)
+        db.commit()
+    except SQLAlchemyError as e:
+        error = str(e.__dict__['orig'])
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
